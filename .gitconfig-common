@@ -43,6 +43,7 @@
 	acpph = add *.cpp *.h
 	acpp = add *.cpp
 	atr = log --graph --all --pretty=format:'%C(bold blue)%h %C(bold yellow)%<(12,trunc)%cr %C(bold green)%<(12,trunc)%an%Creset %<(80,trunc)%s %C(auto)%d%Creset'
+	ltr = log --graph --branches --pretty=format:'%C(bold blue)%h %C(bold yellow)%<(12,trunc)%cr %C(bold green)%<(12,trunc)%an%Creset %<(80,trunc)%s %C(auto)%d%Creset'
 	l = log --pretty=format:'%C(bold blue)%h %C(bold yellow)%<(12,trunc)%cr %C(bold green)%<(12,trunc)%an%Creset %<(80,trunc)%s %C(auto)%d%Creset'
 	assc = update-index --assume-unchanged
 	uassc = update-index --no-assume-unchanged
