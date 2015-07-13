@@ -18,7 +18,7 @@
 [mergetool]
 	prompt = false
 [alias]
-	tr = log --graph --pretty=format:'%C(bold blue)%h %C(bold yellow)%<(12,trunc)%cr %C(bold green)%<(12,trunc)%an%Creset %<(80,trunc)%s %C(auto)%d%Creset'
+	tr = log --graph --pretty=format:'%C(bold blue)%h %C(bold yellow)%cr %C(bold green)%an %C(auto)%d%Creset%n        %s'
 	funcdiff = !sh -c \"git show \\\"\\$0:\\$2\\\" | sed -n \\\"/^[^ \\t].*\\$3[ \\t]*(/,/^}/p\\\" > .tmp1 &&\n        git show \\\"\\$1:\\$2\\\" | sed -n \\\"/^[^ \\t].*\\$3[ \\t]*(/,/^}/p\\\" > .tmp2 &&\n        git diff --no-index .tmp1 .tmp2\"
 	graphviz = "!f() { echo 'digraph git {' ; git log --pretty='format:  %h -> { %p }' \"$@\" | sed 's/[0-9a-f][0-9a-f]*/\"&\"/g' ; echo '}'; }; f"
 	s = status -sb
@@ -42,8 +42,8 @@
 	ah = add *.h
 	acpph = add *.cpp *.h
 	acpp = add *.cpp
-	atr = log --graph --all --pretty=format:'%C(bold blue)%h %C(bold yellow)%<(12,trunc)%cr %C(bold green)%<(12,trunc)%an%Creset %<(80,trunc)%s %C(auto)%d%Creset'
-	ltr = log --graph --branches --pretty=format:'%C(bold blue)%h %C(bold yellow)%<(12,trunc)%cr %C(bold green)%<(12,trunc)%an%Creset %<(80,trunc)%s %C(auto)%d%Creset'
+	atr = log --graph --all --pretty=format:'%C(bold blue)%h %C(bold yellow)%cr %C(bold green)%an %C(auto)%d%Creset%n        %s'
+	ltr = log --graph --branches --pretty=format:'%C(bold blue)%h %C(bold yellow)%cr %C(bold green)%an %C(auto)%d%Creset%n        %s'
 	l = log --pretty=format:'%C(bold blue)%h %C(bold yellow)%<(12,trunc)%cr %C(bold green)%<(12,trunc)%an%Creset %<(80,trunc)%s %C(auto)%d%Creset'
 	assc = update-index --assume-unchanged
 	uassc = update-index --no-assume-unchanged
@@ -63,8 +63,7 @@
 	br = branch
 
 	# Based on https://stackoverflow.com/questions/7773939/show-git-ahead-and-behind-info-for-all-branches-including-remotes
-	tracking-status = "!f() { git for-each-ref --format=\"%(refname:short) %(upstream:short)\" refs/heads | while read local remote; do [ -z \"$remote\" ] && continue; git rev-list --left-right ${local}...${remote} -- 2>/dev/null >/tmp/git_upstream_status_delta || continue; LEFT_AHEAD=$(grep -c '^<' /tmp/git_upstream_status_delta); RIGHT_AHEAD=$(grep -c '^>' /tmp/git_upstream_status_delta); printf \"%-5.10s %-5.10s %.40s -> %.40s\n\" \"$LEFT_AHEAD U\" \"$RIGHT_AHEAD D\" $local $remote; done }; f"
-	branch-status = "!f() {" 
+	tracking-status = "!f() { git for-each-ref --format=\"%(refname:short) %(upstream:short)\" refs/heads | while read local remote; do [ -z \"$remote\" ] && continue; git rev-list --left-right ${local}...${remote} -- 2>/dev/null >/tmp/git_upstream_status_delta || continue; LEFT_AHEAD=$(grep -c '^<' /tmp/git_upstream_status_delta); RIGHT_AHEAD=$(grep -c '^>' /tmp/git_upstream_status_delta); printf \"%-5.10s %-5.10s %.84ss\n\" \"$LEFT_AHEAD U\" \"$RIGHT_AHEAD D\" \"$local -> $remote\"; done }; f"
 [push]
 	default = nothing
 [core]
