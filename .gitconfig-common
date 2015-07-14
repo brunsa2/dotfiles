@@ -63,7 +63,7 @@
 	br = branch
 
 	# Based on https://stackoverflow.com/questions/7773939/show-git-ahead-and-behind-info-for-all-branches-including-remotes
-	tracking-status = "!f() { git for-each-ref --format=\"%(refname:short) %(upstream:short)\" refs/heads | while read local remote; do [ -z \"$remote\" ] && continue; git rev-list --left-right ${local}...${remote} -- 2>/dev/null >/tmp/git_upstream_status_delta || continue; LEFT_AHEAD=$(grep -c '^<' /tmp/git_upstream_status_delta); RIGHT_AHEAD=$(grep -c '^>' /tmp/git_upstream_status_delta); printf \"%-5.10s %-5.10s %.84ss\n\" \"$LEFT_AHEAD U\" \"$RIGHT_AHEAD D\" \"$local -> $remote\"; done }; f"
+	tracking-status = "!f() { git for-each-ref --format=\"%(refname:short) %(upstream:short)\" refs/heads | while read local remote; do [ -z \"$remote\" ] && continue; git rev-list --left-right ${local}...${remote} -- 2>/dev/null >/tmp/git_upstream_status_delta || continue; LEFT_AHEAD=$(grep -c '^<' /tmp/git_upstream_status_delta); RIGHT_AHEAD=$(grep -c '^>' /tmp/git_upstream_status_delta); printf \"%-5.10s %-5.10s %.84s\n\" \"$LEFT_AHEAD U\" \"$RIGHT_AHEAD D\" \"$local -> $remote\"; done }; f"
 
 	cdiff = "!f() { git diff $1^ $1; }; f"
 	cdiffs = "!f() { git diff --stat $1^ $1; }; f"
