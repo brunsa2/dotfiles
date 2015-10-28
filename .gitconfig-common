@@ -57,7 +57,7 @@
 	mff = merge --ff-only
 	r = rebase
 	ir = rebase -i
-	mup = "!f() { head=`git for-each-ref --format='%(refname:short)' $(git symbolic-ref -q HEAD)`; upstream=`git for-each-ref --format='%(upstream:short)' $(git symbolic-ref -q HEAD)`; if [[ -z $upstream ]]; then echo $'fatal: No upstream configured for branch \\''$head$'\\''; else git merge --ff-only $upstream; fi; }; f"
+	ffup = "!f() { head=`git for-each-ref --format='%(refname:short)' $(git symbolic-ref -q HEAD)`; upstream=`git for-each-ref --format='%(upstream:short)' $(git symbolic-ref -q HEAD)`; if [[ -z $upstream ]]; then echo $'fatal: No upstream configured for branch \\''$head$'\\''; else git merge --ff-only $upstream; fi; }; f"
 	conb = checkout -b
 	fo = fetch origin
 	br = branch
