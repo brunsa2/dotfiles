@@ -23,7 +23,7 @@
 	graphviz = "!f() { echo 'digraph git {' ; git log --pretty='format:  %h -> { %p }' \"$@\" | sed 's/[0-9a-f][0-9a-f]*/\"&\"/g' ; echo '}'; }; f"
 	s = status -sb
 	changed-files = diff --name-only
-	str = log --pretty=oneline --graph --all --decorate --simplify-by-decoration
+	str = log --graph --pretty=format:'%C(bold blue)%h %C(bold yellow)%cr %C(bold green)%an %C(auto)%d%Creset%n        %s' --all --simplify-by-decoration
 	co = checkout
 	dt = difftool
 	mt = mergetool
