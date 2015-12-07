@@ -66,6 +66,7 @@
 	bs = branch-status
 	us = branch-status --upstream
 	bc = branch -a --contains
+	tc = tag --contains
 	rup = "!f() { head=`git for-each-ref --format='%(refname:short)' $(git symbolic-ref -q HEAD)`; upstream=`git for-each-ref --format='%(upstream:short)' $(git symbolic-ref -q HEAD)`; if [[ -z $upstream ]]; then echo $'fatal: No upstream configured for branch \\''$head$'\\''; else git rebase $upstream; fi; }; f"
 [push]
 	default = nothing
