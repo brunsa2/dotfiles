@@ -63,6 +63,7 @@
 	br = branch
 	cdiff = "!f() { git diff $1^ $1; }; f"
 	cdiffs = "!f() { git diff --stat $1^ $1; }; f"
+	cdt = "!f() { git difftool $1^ $1; }; f"
 	bs = branch-status
 	us = branch-status --upstream
 	bc = branch -a --contains
