@@ -1,4 +1,7 @@
 #!/bin/bash
 
-touch "$@".c
-touch "$@".h
+for file in "$@"
+do
+    touch "$file".c
+    touch "$file".h
+done
