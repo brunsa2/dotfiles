@@ -72,7 +72,6 @@
 	amb = branch -a --merged
 	tc = tag --contains
 	rup = "!f() { head=`git for-each-ref --format='%(refname:short)' $(git symbolic-ref -q HEAD)`; upstream=`git for-each-ref --format='%(upstream:short)' $(git symbolic-ref -q HEAD)`; if [[ -z $upstream ]]; then echo $'fatal: No upstream configured for branch \\''$head$'\\''; else git rebase $upstream; fi; }; f"
-	bs = bisect
 	bsb = bisect bad
 	bsg = bisect good
 [push]
