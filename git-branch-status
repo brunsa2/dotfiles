@@ -1,0 +1,250 @@
+#!/usr/bin/env ruby
+
+require 'optparse'
+require 'Open3'
+
+# Branch names are not sanitized for security at the moment under the assumption
+# that this program will (at least at the beginning) be called from a shell where
+# damage could be done anyways.
+
+# TODO: Error handling (e.g. not in git repo or stuff)
+
+# TODO: Add sorting by most recent commit
+
+# TODO: Try to alphabetize with number awareness (e.g. 1, 2, ..., 10, 11; not 1, 10, 11, 2, ...)
+
+# TODO: This program should show tracking status too
+
+# TODO: Try to improve speed
+
+options = {
+    :graph_length? => 30,
+    :include_all_branches? => false,
+    :include_all_tags? => false,
+    :sort_by? => :name,
+    :reverse_sort? => false,
+    :show_tracking_status? => false
+}
+
+OptionParser.new do
+    |opts|
+
+    opts.banner = "Usage: "
+    
+    opts.on("-a", "--[no-]all", "Print for all branches and tags") do
+        |all|
+        options[:include_all_branches?] = all
+        options[:include_all_tags?] = all
+    end
+
+    # TODO: Try to have a --branches=pattern with ? * [
+    # Have a --tags --branches --remotes forms --globs
+    opts.on("-b", "--[no-]branches", "Print for all branches including remotes") do
+        |include_all_branches|
+        options[:include_all_branches?] = include_all_branches if !options[:show_tracking_status?]
+    end
+
+    opts.on("-g", "--graph-length [LENGTH]", "Print graphs of length [LENGTH]") do
+        |length|
+        # TODO: Error handling
+        options[:graph_length?] = length.to_i
+    end
+    
+    opts.on("-r", "--[no-]reverse", "Revrse sort order") do
+        |reverse_sort|
+        options[:reverse_sort?] = reverse_sort
+    end
+    
+    opts.on("--sort ORDER", [:name, :behind, :ahead, :diverged], "Sort by (name), commits (behind), commits (ahead), or commtis (diverged)") do
+        |order|
+        options[:sort_by?] = order
+    end
+    
+    opts.on("-t", "--[no-]tags", "Print for all tags") do
+        |include_all_tags|
+        options[:include_all_tags?] = include_all_tags if !options[:show_tracking_status?]
+    end
+    
+    opts.on("-u", "--[no-]upstream", "Print graphs between each branch and upstream rather than relative to current or specified branch") do
+        |show_tracking_status|
+        options[:include_all_branches?] = false if show_tracking_status
+        options[:include_all_tags?] = false if show_tracking_status
+        options[:show_tracking_status?] = show_tracking_status
+    end
+    
+    opts.on_tail("-h", "Show this message") do
+        puts opts
+        exit
+    end
+end.parse!
+
+current_branch = ''
+if ARGV.length > 0 then
+    current_branch = ARGV[0].dup
+end
+current_branch, stderr = Open3.capture2("git symbolic-ref HEAD") if current_branch == ''
+current_branch, stderr = Open3.capture2("git rev-parse HEAD") if current_branch == ''
+current_branch.slice! "refs/heads/"
+current_branch = current_branch.rstrip
+
+BranchStatistics = Struct.new(:name, :remote, :ahead, :behind) do
+    def render(graph_length, normalization_factor)
+        branch_info = make_graph graph_length, normalization_factor
+        branch_info = branch_info + sprintf("%.40s", name)
+        if remote != nil then
+            branch_info = branch_info + sprintf(" -> %.40s", remote)
+        end
+        branch_info
+    end
+
+    def make_graph(graph_length, normalization_factor)
+        normalized_behind = (behind * normalization_factor * 2).to_i
+        normalized_behind_space = (2 * graph_length) - normalized_behind
+        normalized_ahead = (ahead * normalization_factor * 2).to_i
+        normalized_ahead_space = (2 * graph_length) - normalized_ahead
+        
+        number_of_behind_half_blocks = 0
+        if normalized_behind % 2 == 1 then
+            number_of_behind_half_blocks = 1
+            normalized_behind = normalized_behind - 1
+            normalized_behind_space = normalized_behind_space - 1
+        end
+        number_of_behind_spaces = normalized_behind_space / 2
+        number_of_behind_blocks = normalized_behind / 2
+
+        number_of_ahead_half_blocks = 0
+        if normalized_ahead % 2 == 1 then
+            number_of_ahead_half_blocks = 1
+            normalized_ahead = normalized_ahead - 1
+            normalized_ahead_space = normalized_ahead_space - 1
+        end
+        number_of_ahead_spaces = normalized_ahead_space / 2
+        number_of_ahead_blocks = normalized_ahead / 2
+        
+        graph = (" " * number_of_behind_spaces)
+        graph = graph + sprintf("%6d ", behind)
+        graph = graph + ("▐" * number_of_behind_half_blocks) + ("█" * number_of_behind_blocks)
+        graph = graph + "◇"
+        graph = graph + ("█" * number_of_ahead_blocks) + ("▌" * number_of_ahead_half_blocks)
+        graph = graph + sprintf(" %-6d", ahead)
+        graph = graph + (" " * number_of_ahead_spaces)
+        graph
+    end
+end
+
+branch_statistics = Array.new
+max_commits = 0
+
+branches = ''
+if options[:show_tracking_status?] then
+    branches, stderr = Open3.capture2("git for-each-ref --format=\"%(refname:short) %(upstream:short)\" refs/heads")
+    branches = branches.split(/\n/).map {
+        |branch|
+        branch = branch.split(/ /)
+        if branch.length == 2 then
+            { :name => branch[0], :remote => branch[1] }
+        else
+            { :name => branch[0], :remote => "" }
+        end
+    }
+else
+    branches, stderr = Open3.capture2("git for-each-ref --format=\"%(refname:short)\" refs/heads")
+    branches = branches.split(/\n/).map {
+        |branch|
+        { :name => branch, :sha => (`git rev-parse #{branch}`).rstrip }
+    }
+end
+
+remote_branches = ''
+if options[:include_all_branches?] then
+    remote_branches, stderr = Open3.capture2("git for-each-ref --format=\"%(refname:short)\" refs/remotes")
+    remote_branches = remote_branches.split(/\n/).map {
+        |remote_branch|
+        {
+            :remote => remote_branch,
+            :sha => (`git rev-parse #{remote_branch}`).rstrip
+        }
+    }
+    
+    remote_branches.delete_if {
+        |remote_branch|
+        remote_matches_local = branches.map { |branch| branch[:sha] }.include? remote_branch[:sha]
+        if remote_matches_local then
+            branches.find { |branch| branch[:sha] == remote_branch[:sha] }[:remote] = remote_branch[:remote]
+        end
+        remote_matches_local
+    }
+    
+    branches = branches + remote_branches
+end
+
+tags = ''
+if options[:include_all_tags?] then
+    tags, stderr = Open3.capture2("git for-each-ref --format=\"%(refname:short)\" refs/tags")
+    tags = tags.split(/\n/).map {
+        |tag|
+        {
+            :name => tag,
+            :sha => (`git rev-parse #{tag}`).rstrip
+        }
+    }
+    
+    branches = branches + tags
+end
+
+branches.each do
+    |branch|
+    
+    commits = ''
+    if options[:show_tracking_status?] then
+        next if branch[:remote] == ""
+        commits, stderr = Open3.capture2("git rev-list --left-right #{branch[:remote]}...#{branch[:name]} --")
+    else
+        # Skip current branch because it's 0 commits up and down
+        next if branch[:name] == current_branch
+        commits, stderr = Open3.capture2("git rev-list --left-right #{branch[:sha]}...#{current_branch} --")
+    end
+    ahead = commits.each_line.count {
+        |commit| commit.rstrip.start_with? '<'
+    }
+    behind = commits.each_line.count {
+        |commit| commit.rstrip.start_with? '>'
+    }
+    
+    max_commits = [max_commits, ahead, behind].max
+
+    branch_statistics << BranchStatistics.new(branch[:name], branch[:remote], ahead, behind)
+end
+
+graph_length = options[:graph_length?]
+graph_length = max_commits if max_commits < options[:graph_length?]
+graph_length = [graph_length, 8].max
+normalization_factor = 1
+normalization_factor = Float(graph_length) / Float(max_commits) if max_commits > 0
+
+output = sprintf "%" + (graph_length + 6).to_s + "s ◇ Ahead\n", "Behind"
+
+branch_statistics = branch_statistics.sort_by {
+    |branch|
+    case options[:sort_by?]
+    when :ahead
+        [branch.ahead, branch.name != nil ? branch.name : branch.remote]
+    when :behind
+        [branch.behind, branch.name != nil ? branch.name : branch.remote]
+    when :diverged
+        [(branch.behind + branch.ahead), branch.name != nil ? branch.name : branch.remote]
+    else
+        [branch.name != nil ? branch.name : branch.remote]
+    end
+}
+
+branch_statistics.reverse! if options[:reverse_sort?]
+
+branch_statistics.each do
+    |branch|
+    output = output + branch.render(graph_length, normalization_factor) + "\n"
+end
+
+output = output.rstrip
+
+puts output
