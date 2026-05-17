@@ -1,0 +1,154 @@
+[user]
+	# TODO: set per machine via ~/.gitconfig.local
+	# name  = Your Name
+	# email = you@example.com
+
+[core]
+	autocrlf = input
+	editor   = vim
+	excludesfile = ~/.gitignore
+	attributesfile = ~/.gitattributes
+	whitespace = trailing-space,space-before-tab
+	# Perf (requires git 2.37+)
+	fsmonitor = true
+	untrackedCache = true
+
+[init]
+	defaultBranch = master
+
+[pull]
+	rebase = true
+
+[push]
+	default = current
+	autoSetupRemote = true
+	followTags = true
+
+[fetch]
+	prune = true
+	pruneTags = true
+	recurseSubmodules = false
+
+[transfer]
+	fsckObjects = true
+
+[rebase]
+	autosquash = true
+	autostash = true
+	updateRefs = true
+
+[merge]
+	conflictStyle = zdiff3
+
+[diff]
+	algorithm = histogram
+	colorMoved = default
+	mnemonicPrefix = true
+	renames = copies
+
+[branch]
+	sort = -committerdate
+
+[tag]
+	sort = version:refname
+
+[column]
+	ui = auto
+
+[commit]
+	verbose = true
+
+[rerere]
+	enabled = true
+	autoUpdate = true
+
+[help]
+	autocorrect = prompt
+
+[difftool]
+	prompt = false
+	trustExitCode = true
+
+[mergetool]
+	prompt = false
+	keepBackup = false
+
+[alias]
+	# ── status / inspection ──────────────────────────────────────────────────
+	s    = status -sb
+	st   = status -sb
+	co   = checkout
+	conb = checkout -b
+	br   = branch
+	bc   = branch -a --contains
+	tc   = tag --contains
+	bs   = branch-graph
+	us   = branch-graph -u
+	f    = fetch
+	fo   = fetch origin
+	fu   = fetch upstream
+
+	# ── add ──────────────────────────────────────────────────────────────────
+	a     = add
+	aa    = add --all
+	ac    = add '*.c'
+	ah    = add '*.h'
+	ach   = add '*.c' '*.h'
+	acpp  = add '*.cpp'
+	acpph = add '*.cpp' '*.h'
+	fza   = "!git ls-files -m -o --exclude-standard | fzf --print0 -m --preview 'head -200 {}' | xargs -0 -t -o git add"
+
+	# ── commit ───────────────────────────────────────────────────────────────
+	c      = commit
+	cm     = commit -m
+	amend  = commit --amend --no-edit
+	reword = commit --amend
+	fixup  = commit --fixup
+	undo   = reset HEAD~1 --mixed
+
+	# ── push ─────────────────────────────────────────────────────────────────
+	po  = push origin
+	pu  = push upstream
+	pho = push origin HEAD
+	phu = push upstream HEAD
+
+	# ── merge / rebase ───────────────────────────────────────────────────────
+	m     = merge
+	mff   = merge --ff-only
+	mnoff = merge --no-ff
+	r     = rebase
+	ir    = rebase -i
+	ffup  = merge --ff-only @{u}
+	rup   = rebase @{u}
+
+	# ── diff / show ──────────────────────────────────────────────────────────
+	dt            = difftool
+	mt            = mergetool
+	cdiff         = "!f() { git show --format= --patch \"$1\"; }; f"
+	cdiffs        = "!f() { git show --format= --stat \"$1\"; }; f"
+	cdt           = "!f() { git difftool \"$1^\" \"$1\"; }; f"
+	changed-files = diff --name-only
+
+	# ── graph (via git-graph; needs brew install git-graph) ────────────────
+	g  = !git-graph -s round -m gitlab -f '%h %cr %an %d%n        %s'
+	gl = !git-graph -s round -m gitlab -l -f '%h %cr %an %d%n        %s'
+
+	# ── log (no graph) ───────────────────────────────────────────────────────
+	# l, ll: single-line tabular; lf: multi-line (header + subject, blank between).
+	l  = log --pretty=format:'%C(bold blue)%h %C(bold yellow)%<(12,trunc)%cr %C(bold green)%<(12,trunc)%an%Creset %<(80,trunc)%s %C(auto)%d%Creset'
+	ll = log --pretty=format:'%C(bold blue)%h %C(bold yellow)%<(12,trunc)%cr %C(bold green)%<(12,trunc)%an%Creset %<(80,trunc)%s %C(auto)%d%Creset' --numstat
+	lf = log --pretty=format:'%C(bold blue)%h %C(bold yellow)%cr %C(bold green)%an %C(auto)%d%Creset%n        %s%n'
+	file-created-at = log --diff-filter=A --follow --format=%aD -1 --
+
+	# ── index manipulation ──────────────────────────────────────────────────
+	assc    = update-index --assume-unchanged
+	uassc   = update-index --no-assume-unchanged
+	ls-assc = "!git ls-files -v | grep ^h | cut -c 3-"
+
+	# ── misc utilities ──────────────────────────────────────────────────────
+	ls-alias = !git config -l | grep alias | cut -c 7-
+
+[include]
+	# Per-machine overrides (identity, diff/merge tool, LFS, etc.) — not
+	# committed. See git/.gitconfig.local.sample for a starter template.
+	path = ~/.gitconfig.local

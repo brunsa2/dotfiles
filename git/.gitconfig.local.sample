@@ -1,0 +1,60 @@
+# ~/.gitconfig.local — per-machine overrides (NOT committed to dotfiles).
+#
+# Loaded last by ~/.gitconfig via [include], so anything here wins over the
+# committed config. Use it for: identity, GUI difftool/mergetool, LFS, work
+# proxy, signing key, anything personal or machine-specific.
+#
+# Copy this file to ~/.gitconfig.local and edit.
+
+[user]
+	name  = Your Name
+	email = you@example.com
+	# Commit signing — uncomment if you sign commits
+	# signingkey = AAAA1111BBBB2222
+
+# [commit]
+# 	gpgsign = true
+
+# ─── difftool / mergetool ────────────────────────────────────────────────────
+# Defaults (prompt = false, trustExitCode = true, keepBackup = false) live
+# in the committed gitconfig. Just set the tool name and (if it's a custom
+# external tool) its launch command.
+#
+# Built-in tools (no [difftool "name"] block needed) — git ships configs for:
+#   vimdiff, vscode, meld, opendiff (FileMerge on macOS), bc (Beyond Compare)
+#
+# Example with built-in:
+# [diff]
+# 	tool = vscode
+# [merge]
+# 	tool = vscode
+#
+# ─── Kaleidoscope (macOS, custom) ────────────────────────────────────────────
+# [diff]
+# 	tool = Kaleidoscope
+# [difftool "Kaleidoscope"]
+# 	cmd = ksdiff --partial-changeset --relative-path \"$MERGED\" -- \"$LOCAL\" \"$REMOTE\"
+# [merge]
+# 	tool = Kaleidoscope
+# [mergetool "Kaleidoscope"]
+# 	cmd = ksdiff --merge --output \"$MERGED\" --base \"$BASE\" -- \"$LOCAL\" --snapshot \"$REMOTE\" --snapshot
+# 	trustExitCode = true
+
+# ─── Git LFS ─────────────────────────────────────────────────────────────────
+# Installed automatically by `git lfs install` after Git LFS is on the system.
+# [filter "lfs"]
+# 	clean    = git-lfs clean -- %f
+# 	smudge   = git-lfs smudge -- %f
+# 	process  = git-lfs filter-process
+# 	required = true
+
+# ─── work proxy / corporate CA ───────────────────────────────────────────────
+# [http]
+# 	proxy = http://proxy.example.com:8080
+# [http "https://internal.example.com/"]
+# 	sslCAInfo = /etc/ssl/certs/internal-ca.pem
+
+# ─── conditional includes ────────────────────────────────────────────────────
+# Use a different identity inside a directory tree (e.g. work repos).
+# [includeIf "gitdir:~/work/"]
+# 	path = ~/.gitconfig.work

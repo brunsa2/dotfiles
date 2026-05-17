@@ -1,0 +1,13 @@
+# glab — GitLab CLI config
+# Symlinked to ~/.config/glab-cli/config.yml by install.sh.
+# Auth tokens live in the OS keyring (set via `glab auth login`), not here.
+
+git_protocol: ssh             # clone via ssh
+editor: vim
+check_update: false           # don't nag on every run
+display_hyperlinks: enabled
+no_prompt: false
+glamour_style: auto           # markdown rendering theme: dark|light|auto
+
+# Per-host overrides
+# (set the default host with `glab config set host code.jeffstubler.com`)

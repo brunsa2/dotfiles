@@ -1,0 +1,33 @@
+# shell & terminal
+zsh
+zsh-autosuggestions
+zsh-syntax-highlighting
+fzf
+btop
+
+# editors
+vim
+
+# git
+git
+tig
+gnupg
+# gh   (GitHub CLI) — needs gh's own apt repo: https://cli.github.com/packages
+# glab (GitLab CLI) — needs GitLab's own apt repo: https://gitlab.com/gitlab-org/cli#installation
+# lazygit — not in standard apt; install from https://github.com/jesseduffield/lazygit/releases
+
+# utilities
+wget
+jq
+tree
+ripgrep
+direnv
+pipx
+httpie
+
+# eza      — not in standard apt; the zshrc falls back to native `ls -G` when
+#            eza isn't on PATH, so we just skip it on Linux
+# fzf-tab  — zsh plugin, git-cloned by install.sh (not on apt)
+# oh-my-posh — install via official curl script (handled by install.sh)
+# pyenv/rbenv/etc — language toolchains, install separately (not managed here)
+# Nerd fonts — downloaded from GitHub (handled by fonts/install-fonts.sh)

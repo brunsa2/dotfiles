@@ -1,0 +1,137 @@
+# Global gitattributes — applies to ALL repos (via core.attributesfile).
+# Per-repo .gitattributes always wins over this file.
+#
+# Primary purpose: enable language-aware diff/log for `git log -L :func:file`
+# and `git diff --function-context`. These drivers know how to recognize
+# function declarations in each language so -L can scope to a function.
+
+# ─── language drivers (built-in to git) ──────────────────────────────────────
+*.ada    diff=ada
+*.adb    diff=ada
+*.ads    diff=ada
+
+*.sh     diff=bash
+*.bash   diff=bash
+*.zsh    diff=bash
+
+*.bib    diff=bibtex
+
+*.c      diff=cpp
+*.h      diff=cpp
+*.cc     diff=cpp
+*.cpp    diff=cpp
+*.cxx    diff=cpp
+*.c++    diff=cpp
+*.hh     diff=cpp
+*.hpp    diff=cpp
+*.hxx    diff=cpp
+*.h++    diff=cpp
+
+*.cs     diff=csharp
+
+*.css    diff=css
+
+*.dts    diff=dts
+*.dtsi   diff=dts
+
+*.ex     diff=elixir
+*.exs    diff=elixir
+
+*.f      diff=fortran
+*.for    diff=fortran
+*.f90    diff=fortran
+*.f95    diff=fortran
+*.f03    diff=fortran
+
+*.fountain diff=fountain
+
+*.go     diff=golang
+
+*.html   diff=html
+*.htm    diff=html
+*.xhtml  diff=html
+
+*.java   diff=java
+
+*.kt     diff=kotlin
+*.kts    diff=kotlin
+
+*.md       diff=markdown
+*.markdown diff=markdown
+
+*.m      diff=objc
+
+*.pas    diff=pascal
+*.pp     diff=pascal
+
+*.pl     diff=perl
+*.pm     diff=perl
+*.t      diff=perl
+
+*.php    diff=php
+
+*.py     diff=python
+
+*.rb     diff=ruby
+*.rake   diff=ruby
+*.gemspec diff=ruby
+
+*.rs     diff=rust
+
+*.scm    diff=scheme
+*.ss     diff=scheme
+
+*.tex    diff=tex
+*.sty    diff=tex
+*.cls    diff=tex
+
+# ─── line endings ────────────────────────────────────────────────────────────
+# Let git auto-detect text vs binary, normalize to LF in the repo.
+* text=auto
+
+# Force LF for shell + config (CRLF would break execution / parsing)
+*.sh        text eol=lf
+*.bash      text eol=lf
+*.zsh       text eol=lf
+Makefile    text eol=lf
+*.mk        text eol=lf
+
+# Force CRLF where Windows needs it
+*.bat       text eol=crlf
+*.cmd       text eol=crlf
+*.ps1       text eol=crlf
+
+# ─── binary (no diff, no merge) ──────────────────────────────────────────────
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.webp      binary
+*.ico       binary
+*.pdf       binary
+*.zip       binary
+*.gz        binary
+*.tar       binary
+*.tgz       binary
+*.7z        binary
+*.bz2       binary
+*.xz        binary
+*.so        binary
+*.dylib     binary
+*.dll       binary
+*.exe       binary
+*.o         binary
+*.a         binary
+*.class     binary
+*.jar       binary
+*.woff      binary
+*.woff2     binary
+*.ttf       binary
+*.otf       binary
+*.eot       binary
+*.mp3       binary
+*.mp4       binary
+*.mov       binary
+*.webm      binary
+*.wav       binary
+*.flac      binary

@@ -1,0 +1,18 @@
+# ripgrep defaults — loaded via $RIPGREP_CONFIG_PATH env var
+# Set in shell/.zshenv: export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config"
+
+--smart-case
+--max-columns=200
+--max-columns-preview
+--follow
+--hidden
+
+# Skip a few noise dirs even when --hidden is on
+--glob=!.git/
+--glob=!node_modules/
+--glob=!.idea/
+--glob=!.vscode/
+
+# Color tweaks (optional — uncomment to enable)
+# --colors=match:fg:yellow
+# --colors=path:fg:green

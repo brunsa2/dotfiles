@@ -1,0 +1,19 @@
+font-family = "JetBrainsMono NFM Regular"
+font-size = 14
+background-opacity = 0.5
+background-blur = 50
+theme = light:Catppuccin Latte,dark:Catppuccin Frappe
+
+# Make Option key send Alt escape sequences (so Alt+arrow word-jump etc. in
+# zshrc actually fire — without this, macOS inserts Unicode chars instead).
+macos-option-as-alt = true
+
+# Window
+window-padding-x = 12
+window-padding-y = 8
+window-save-state = always
+macos-titlebar-style = tabs
+
+# Behavior
+confirm-close-surface = always
+scrollback-limit = 100000000

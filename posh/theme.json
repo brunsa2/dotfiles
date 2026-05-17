@@ -1,0 +1,336 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "version": 4,
+  "final_space": true,
+  "enable_cursor_positioning": true,
+  "maps": {
+    "user_name": {
+      "jeff": ""
+    },
+    "host_name": {
+      "Jeffs-MacBook-Pro": ""
+    }
+  },
+  "palette": {
+    "wood-1":   "#14100A",
+    "wood-2":   "#20180E",
+    "wood-3":   "#3F2818",
+    "wood-4":   "#5C3D22",
+
+    "cream-1":  "#7A6A52",
+    "cream-2":  "#B89F7C",
+    "cream-3":  "#DBC8AA",
+    "cream-4":  "#F5EBD8",
+
+    "orange-1": "#C53D14",
+    "orange-2": "#E55525",
+    "orange-3": "#FF7F2E",
+    "orange-4": "#FFA15C",
+
+    "blue-1":   "#1E4868",
+    "blue-2":   "#2D6EA0",
+    "blue-3":   "#4F95C9",
+    "blue-4":   "#79B8DB",
+
+    "sage-1":   "#3F6A2E",
+    "sage-2":   "#5A8A45",
+    "sage-3":   "#7CB868",
+    "sage-4":   "#A8D490"
+  },
+  "blocks": [
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "newline": true,
+      "segments": [
+        {
+          "type": "text",
+          "style": "plain",
+          "foreground": "p:sage-2",
+          "background": "default",
+          "foreground_templates": [
+            "{{ if gt .Code 0 }}p:orange-4{{ end }}"
+          ],
+          "template": "\u256d"
+        },
+        {
+          "type": "session",
+          "style": "diamond",
+          "leading_diamond": "\ue0b6",
+          "trailing_diamond": "\ue0b4",
+          "foreground": "p:cream-4",
+          "background": "p:wood-1",
+          "background_templates": [
+            "{{ if .SSHSession }}p:orange-1{{ end }}"
+          ],
+          "template": "{{ if .SSHSession }}\uDB83\uDC9D{{ if or .UserName .HostName }} {{ end }}{{ end }}{{ if .UserName }}{{ .UserName }}@{{ end }}{{ if .HostName }}{{ .HostName }}{{ end }}"
+        },
+        {
+          "type": "path",
+          "style": "diamond",
+          "leading_diamond": "\ue0b6",
+          "trailing_diamond": "<p:blue-2,transparent>\ue0b4</>",
+          "foreground": "p:cream-4",
+          "background": "p:wood-4",
+          "background_templates": [
+            "{{ if not (contains \"\ue0b1\" .Path) }}p:blue-2{{ end }}"
+          ],
+          "template": "{{ .Path }}",
+          "options": {
+            "style": "fish",
+            "dir_length": 1,
+            "full_length_dirs": 4,
+            "folder_icon": "\uf115",
+            "folder_separator_icon": " \ue0b1 ",
+            "home_icon": "\ueb06",
+            "gitdir_format": "\udb81\ude2c %s",
+            "right_format": "<,p:blue-2> %s</>",
+            "mapped_locations": {
+              "~/Documents": "\udb85\udd18",
+              "~/Documents/Projects": "\udb82\udcea",
+              "~/Desktop": "\udb80\uddc4",
+              "~/Downloads": "\udb85\udc65"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "right",
+      "segments": [
+        {
+          "type": "ruby",
+          "style": "diamond",
+          "leading_diamond": "\ue0b6",
+          "trailing_diamond": "\ue0b4 ",
+          "foreground": "p:cream-4",
+          "background": "p:wood-2",
+          "template": "\ueb48 {{ .Full }}"
+        },
+        {
+          "type": "node",
+          "style": "diamond",
+          "leading_diamond": "\ue0b6",
+          "trailing_diamond": "\ue0b4",
+          "foreground": "p:cream-4",
+          "background": "p:wood-3",
+          "template": "\ued0d {{ .Full }}"
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "newline": true,
+      "segments": [
+        {
+          "type": "git",
+          "style": "plain",
+          "foreground": "p:sage-2",
+          "background": "default",
+          "foreground_templates": [
+            "{{ if gt .Code 0 }}p:orange-4{{ end }}"
+          ],
+          "template": "\u2502"
+        },
+        {
+          "type": "git",
+          "style": "diamond",
+          "leading_diamond": "\ue0b6",
+          "trailing_diamond": "\ue0b4",
+          "foreground": "p:cream-4",
+          "background": "p:wood-3",
+          "templates": [
+            "{{ if .Rebase }}<p:orange-4>\ue728 {{ .Rebase.Current }}/{{ .Rebase.Total }} {{ .Rebase.HEAD }} \u2192 {{ .Rebase.Onto }}</>{{ end }}",
+            "{{ if and .Merge (not .CherryPick) }}<p:orange-4>\ue727 {{ .Ref }}</>{{ end }}",
+            "{{ if .CherryPick }}<p:orange-4>\ue29b {{ .Ref }}</>{{ end }}",
+            "{{ if .Revert }}<p:orange-4>\uf0e2 {{ .Ref }}</>{{ end }}",
+            "{{ if and .Detached (not .Rebase) }}{{ if .LatestTag }}\uf412 {{ .LatestTag }}{{ else }}\uf417 {{ .ShortHash }}{{ end }}{{ end }}",
+            "{{ if eq .Hash \"(initial)\" }}<p:cream-2>\udb83\ude63</>{{ end }}",
+            "{{ if and (ne .Hash \"(initial)\") (not .Rebase) (not .Merge) (not .CherryPick) (not .Revert) (not .Detached) (eq .Upstream \"\") }}<p:cream-4>\udb81\ude2c</>{{ end }}",
+            "{{ if and (ne .Hash \"(initial)\") (not .Rebase) (not .Merge) (not .CherryPick) (not .Revert) (not .Detached) (ne .Upstream \"\") .UpstreamGone }}<p:orange-3>\u2715</>{{ end }}",
+            "{{ if and (ne .Hash \"(initial)\") (not .Rebase) (not .Merge) (not .CherryPick) (not .Revert) (not .Detached) (ne .Upstream \"\") (not .UpstreamGone) (eq .Ahead 0) (eq .Behind 0) }}<p:sage-3>\udb85\udcce</>{{ end }}",
+            "{{ if and (ne .Hash \"(initial)\") (not .Rebase) (not .Merge) (not .CherryPick) (not .Revert) (not .Detached) (ne .Upstream \"\") (not .UpstreamGone) (gt .Ahead 0) (eq .Behind 0) }}<p:blue-3>\u2191{{ .Ahead }}</>{{ end }}",
+            "{{ if and (ne .Hash \"(initial)\") (not .Rebase) (not .Merge) (not .CherryPick) (not .Revert) (not .Detached) (ne .Upstream \"\") (not .UpstreamGone) (eq .Ahead 0) (gt .Behind 0) }}{{ if gt .Behind 4 }}<p:orange-2>\u2193{{ .Behind }}</>{{ else }}<p:orange-4>\u2193{{ .Behind }}</>{{ end }}{{ end }}",
+            "{{ if and (ne .Hash \"(initial)\") (not .Rebase) (not .Merge) (not .CherryPick) (not .Revert) (not .Detached) (ne .Upstream \"\") (not .UpstreamGone) (gt .Ahead 0) (gt .Behind 0) }}<p:orange-4>\u2191{{ .Ahead }}\u2193{{ .Behind }}</>{{ end }}",
+            "{{ if and (gt .PushAhead 0) (eq .PushBehind 0) (or (ne .Ahead .PushAhead) (ne .Behind .PushBehind)) }} <p:blue-3>\u2192(\u2191{{ .PushAhead }})</>{{ end }}",
+            "{{ if and (eq .PushAhead 0) (gt .PushBehind 0) (or (ne .Ahead .PushAhead) (ne .Behind .PushBehind)) }} <p:orange-4>\u2192(\u2193{{ .PushBehind }})</>{{ end }}",
+            "{{ if and (gt .PushAhead 0) (gt .PushBehind 0) (or (ne .Ahead .PushAhead) (ne .Behind .PushBehind)) }} <p:orange-4>\u2192(\u2191{{ .PushAhead }}\u2193{{ .PushBehind }})</>{{ end }}",
+            "{{ if and (ne .Hash \"(initial)\") (not .Rebase) (not .Merge) (not .CherryPick) (not .Revert) (not .Detached) }} <p:cream-4>{{ .HEAD }}</>{{ end }}",
+            "{{ if or (gt .Working.Unmerged 0) (gt .Staging.Unmerged 0) }} <p:orange-3>\u203c</>{{ else }}{{ if .Working.Changed }} {{ if and (ge .Working.Untracked .Working.Modified) (ge .Working.Untracked .Working.Deleted) }}<p:sage-3>\u25cb</>{{ else if ge .Working.Modified .Working.Deleted }}<p:cream-4>\u25cb</>{{ else }}<p:orange-3>\u25cb</>{{ end }}{{ end }}{{ if .Staging.Changed }} {{ if and (ge .Staging.Added .Staging.Modified) (ge .Staging.Added .Staging.Deleted) }}<p:sage-3>\u25cf</>{{ else if ge .Staging.Modified .Staging.Deleted }}<p:cream-4>\u25cf</>{{ else }}<p:orange-3>\u25cf</>{{ end }}{{ end }}{{ end }}",
+            "{{ if gt .StashCount 0 }} <p:blue-3>\udb82\uddfe {{ if gt .StashCount 1 }}{{ .StashCount }}{{ end }}</>{{ end }}",
+            "{{ if or (gt .WorktreeCount 0) .IsWorkTree }} <p:cream-2>\udb83\ude69{{ if gt .WorktreeCount 0 }}{{ .WorktreeCount }}{{ end }}</>{{ end }}"
+          ],
+          "templates_logic": "join",
+          "options": {
+            "branch_icon": "",
+            "branch_identical_icon": "",
+            "branch_ahead_icon": "",
+            "branch_behind_icon": "",
+            "branch_gone_icon": "",
+            "fetch_status": true,
+            "fetch_push_status": true
+          }
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "newline": true,
+      "segments": [
+        {
+          "type": "text",
+          "style": "plain",
+          "foreground": "p:sage-2",
+          "background": "default",
+          "foreground_templates": [
+            "{{ if gt .Code 0 }}p:orange-4{{ end }}"
+          ],
+          "template": "\u2570\u2500"
+        },
+        {
+          "type": "root",
+          "style": "plain",
+          "foreground": "p:orange-1",
+          "background": "default",
+          "template": "\uf0e7 "
+        },
+        {
+          "type": "status",
+          "style": "plain",
+          "options": {
+            "always_enabled": true
+          },
+          "template": "{{ if lt 1 .SHLVL }}<p:blue-3>\uE691{{ .SHLVL }}</> {{ end }}{{ if lt 0 .Jobs }}<p:orange-3>\udb81\udf0e{{ .Jobs }}</> {{ end }}{{ if gt .Code 0 }}<p:orange-4>{{ .PromptCount }}</>{{ else }}<p:sage-2>{{ .PromptCount }}</>{{ end }}"
+        },
+        {
+          "type": "text",
+          "style": "plain",
+          "foreground": "p:sage-2",
+          "background": "default",
+          "foreground_templates": [
+            "{{ if gt .Code 0 }}p:orange-4{{ end }}"
+          ],
+          "template": "\u2500\u276f"
+        }
+      ]
+    },
+    {
+      "type": "rprompt",
+      "alignment": "right",
+      "segments": [
+        {
+          "type": "battery",
+          "style": "diamond",
+          "leading_diamond": "\ue0b6",
+          "trailing_diamond": "\ue0b4",
+          "foreground": "p:sage-3",
+          "background": "default",
+          "foreground_templates": [
+            "{{ if and (lt .Percentage 30) (ne \"Charging\" .State.String) }}p:wood-1{{ end }}"
+          ],
+          "background_templates": [
+            "{{ if and (lt .Percentage 30) (ne \"Charging\" .State.String) }}p:orange-1{{ end }}"
+          ],
+          "templates": [
+            "{{ if and (le 70 .Percentage) (gt 80 .Percentage) (ne \"Charging\" .State.String) }} \uDB80\uDC80 {{ .Percentage }}%{{ end }}",
+            "{{ if and (le 60 .Percentage) (gt 70 .Percentage) (ne \"Charging\" .State.String) }} \uDB80\uDC7f {{ .Percentage }}%{{ end }}",
+            "{{ if and (le 50 .Percentage) (gt 60 .Percentage) (ne \"Charging\" .State.String) }} \uDB80\uDC7e {{ .Percentage }}%{{ end }}",
+            "{{ if and (le 40 .Percentage) (gt 50 .Percentage) (ne \"Charging\" .State.String) }} \uDB80\uDC7d {{ .Percentage }}%{{ end }}",
+            "{{ if and (le 30 .Percentage) (gt 40 .Percentage) (ne \"Charging\" .State.String) }} \uDB80\uDC7c {{ .Percentage }}%{{ end }}",
+            "{{ if and (le 20 .Percentage) (gt 30 .Percentage) }} {{ if eq \"Charging\" .State.String }}\uDB80\uDC87{{ else }}\uDB80\uDC7b{{ end }} {{ .Percentage }}%{{ end }}",
+            "{{ if and (le 10 .Percentage) (gt 20 .Percentage) }} {{ if eq \"Charging\" .State.String }}\uDB80\uDC86{{ else }}\uDB80\uDC7a{{ end }} {{ .Percentage }}%{{ end }}",
+            "{{ if and (le 0 .Percentage) (gt 10 .Percentage) }} {{ if eq \"Charging\" .State.String }}\uDB82\uDC9C{{ else }}\uDB80\uDC8E{{ end }} {{ .Percentage }}%{{ end }}"
+          ],
+          "templates_logic": "first_match",
+          "template": " "
+        },
+        {
+          "type": "executiontime",
+          "style": "diamond",
+          "leading_diamond": "\ue0b6",
+          "trailing_diamond": "\ue0b4",
+          "foreground": "p:wood-1",
+          "background": "p:orange-4",
+          "background_templates": [
+            "{{ if gt .Ms 5000 }}p:orange-1{{ end }}"
+          ],
+          "template": " {{ .FormattedMs }} ",
+          "options": {
+            "threshold": 500,
+            "style": "austin"
+          }
+        },
+        {
+          "type": "time",
+          "style": "plain",
+          "foreground": "p:cream-2",
+          "background": "default",
+          "options": {
+            "time_format": "Mon Jan 2 3:04:05PM"
+          }
+        }
+      ]
+
+    }
+  ],
+  "tooltips": [
+    {
+      "type": "git",
+      "tips": [
+        "git",
+        "g",
+        "gs"
+      ],
+      "style": "plain",
+      "foreground": "p:cream-4",
+      "background": "transparent",
+      "templates_logic": "join",
+      "templates": [
+        "{{ if or (gt .Working.Unmerged 0) (gt .Staging.Unmerged 0) }} <p:orange-3,transparent>\ue0b6</><p:wood-1,p:orange-3>\u203c{{ if gt .Working.Unmerged .Staging.Unmerged }}{{ .Working.Unmerged }}{{ else }}{{ .Staging.Unmerged }}{{ end }}</><p:orange-3,transparent>\ue0b4</>{{ end }}",
+        "{{ if and .Staging.Changed (ge .Staging.Added .Staging.Modified) (ge .Staging.Added .Staging.Deleted) }} <p:sage-3,transparent>\ue0b6</><p:wood-1,p:sage-3>\u25cf{{ if gt .Staging.Added 0 }} +{{ .Staging.Added }}{{ end }}{{ if gt .Staging.Modified 0 }} ~{{ .Staging.Modified }}{{ end }}{{ if gt .Staging.Deleted 0 }} -{{ .Staging.Deleted }}{{ end }}</><p:sage-3,transparent>\ue0b4</>{{ end }}",
+        "{{ if and .Staging.Changed (not (and (ge .Staging.Added .Staging.Modified) (ge .Staging.Added .Staging.Deleted))) (ge .Staging.Modified .Staging.Deleted) }} <p:blue-3,transparent>\ue0b6</><p:cream-4,p:blue-3>\u25cf{{ if gt .Staging.Added 0 }} +{{ .Staging.Added }}{{ end }}{{ if gt .Staging.Modified 0 }} ~{{ .Staging.Modified }}{{ end }}{{ if gt .Staging.Deleted 0 }} -{{ .Staging.Deleted }}{{ end }}</><p:blue-3,transparent>\ue0b4</>{{ end }}",
+        "{{ if and .Staging.Changed (not (and (ge .Staging.Added .Staging.Modified) (ge .Staging.Added .Staging.Deleted))) (not (ge .Staging.Modified .Staging.Deleted)) }} <p:orange-3,transparent>\ue0b6</><p:wood-1,p:orange-3>\u25cf{{ if gt .Staging.Added 0 }} +{{ .Staging.Added }}{{ end }}{{ if gt .Staging.Modified 0 }} ~{{ .Staging.Modified }}{{ end }}{{ if gt .Staging.Deleted 0 }} -{{ .Staging.Deleted }}{{ end }}</><p:orange-3,transparent>\ue0b4</>{{ end }}",
+        "{{ if and .Working.Changed (ge .Working.Untracked .Working.Modified) (ge .Working.Untracked .Working.Deleted) }} <p:sage-3,transparent>\ue0b6</><p:wood-1,p:sage-3>\u25cb{{ if gt .Working.Untracked 0 }} ?{{ .Working.Untracked }}{{ end }}{{ if gt .Working.Modified 0 }} ~{{ .Working.Modified }}{{ end }}{{ if gt .Working.Deleted 0 }} -{{ .Working.Deleted }}{{ end }}</><p:sage-3,transparent>\ue0b4</>{{ end }}",
+        "{{ if and .Working.Changed (not (and (ge .Working.Untracked .Working.Modified) (ge .Working.Untracked .Working.Deleted))) (ge .Working.Modified .Working.Deleted) }} <p:blue-3,transparent>\ue0b6</><p:cream-4,p:blue-3>\u25cb{{ if gt .Working.Untracked 0 }} ?{{ .Working.Untracked }}{{ end }}{{ if gt .Working.Modified 0 }} ~{{ .Working.Modified }}{{ end }}{{ if gt .Working.Deleted 0 }} -{{ .Working.Deleted }}{{ end }}</><p:blue-3,transparent>\ue0b4</>{{ end }}",
+        "{{ if and .Working.Changed (not (and (ge .Working.Untracked .Working.Modified) (ge .Working.Untracked .Working.Deleted))) (not (ge .Working.Modified .Working.Deleted)) }} <p:orange-3,transparent>\ue0b6</><p:wood-1,p:orange-3>\u25cb{{ if gt .Working.Untracked 0 }} ?{{ .Working.Untracked }}{{ end }}{{ if gt .Working.Modified 0 }} ~{{ .Working.Modified }}{{ end }}{{ if gt .Working.Deleted 0 }} -{{ .Working.Deleted }}{{ end }}</><p:orange-3,transparent>\ue0b4</>{{ end }}",
+        " "
+      ],
+      "options": {
+        "fetch_status": true
+      }
+    },
+    {
+      "type": "git",
+      "tips": [
+        "gsh"
+      ],
+      "style": "plain",
+      "foreground": "p:cream-4",
+      "background": "transparent",
+      "templates_logic": "join",
+      "templates": [
+        "{{ if .ShortHash }} <p:wood-3,transparent>\ue0b6</><p:cream-4,p:wood-3>{{ if .Commit.Subject }}{{ if gt (len .Commit.Subject) 40 }}{{ slice .Commit.Subject 0 37 }}\u2026{{ else }}{{ .Commit.Subject }}{{ end }}{{ end }}{{ if .Commit.Author.Name }} <p:cream-3>{{ if gt (len .Commit.Author.Name) 15 }}{{ slice .Commit.Author.Name 0 14 }}\u2026{{ else }}{{ .Commit.Author.Name }}{{ end }}</>{{ end }}{{ if not .Commit.Timestamp.IsZero }} <p:cream-3>{{ if eq .Commit.Timestamp.Year now.Year }}{{ .Commit.Timestamp.Format \"Jan 2\" }}{{ else }}{{ .Commit.Timestamp.Format \"Jan 2 2006\" }}{{ end }}</>{{ end }} <p:cream-3>{{ .ShortHash }}</></><p:wood-3,transparent>\ue0b4</>{{ end }}",
+        "{{ if gt (len .Commit.Refs.Heads) 0 }}{{ range $i, $r := .Commit.Refs.Heads }}{{ if lt $i 2 }} <p:blue-3,transparent>\ue0b6</><p:cream-4,p:blue-3>\udb81\ude2c {{ if gt (len $r) 20 }}{{ slice $r 0 19 }}\u2026{{ else }}{{ $r }}{{ end }}</><p:blue-3,transparent>\ue0b4</>{{ end }}{{ end }}{{ if gt (len .Commit.Refs.Heads) 2 }} <p:cream-3>+{{ sub (len .Commit.Refs.Heads) 2 }}</>{{ end }}{{ end }}",
+        "{{ if gt (len .Commit.Refs.Tags) 0 }}{{ range $i, $r := .Commit.Refs.Tags }}{{ if lt $i 2 }} <p:orange-4,transparent>\ue0b6</><p:wood-1,p:orange-4>\uf412 {{ if gt (len $r) 20 }}{{ slice $r 0 19 }}\u2026{{ else }}{{ $r }}{{ end }}</><p:orange-4,transparent>\ue0b4</>{{ end }}{{ end }}{{ if gt (len .Commit.Refs.Tags) 2 }} <p:cream-3>+{{ sub (len .Commit.Refs.Tags) 2 }}</>{{ end }}{{ end }}",
+        "{{ if gt (len .Commit.Refs.Remotes) 0 }}{{ range $i, $r := .Commit.Refs.Remotes }}{{ if lt $i 2 }} <p:cream-2,transparent>\ue0b6</><p:wood-1,p:cream-2>\udb81\ude2c {{ if gt (len $r) 20 }}{{ slice $r 0 19 }}\u2026{{ else }}{{ $r }}{{ end }}</><p:cream-2,transparent>\ue0b4</>{{ end }}{{ end }}{{ if gt (len .Commit.Refs.Remotes) 2 }} <p:cream-3>+{{ sub (len .Commit.Refs.Remotes) 2 }}</>{{ end }}{{ end }}",
+        " "
+      ],
+      "options": {
+        "fetch_status": true
+      }
+    }
+  ],
+  "transient_prompt": {
+    "background": "default",
+    "foreground": "p:sage-2",
+    "template": "<p:sage-2>\u256d</>{{ .Segments.Time.CurrentDate | date \"3:04P\" }} {{ .Folder }}\n<p:sage-2>\u2570\u2500</>{{ .PromptCount }}<p:sage-2>\u2500\u276f</> "
+  },
+  "secondary_prompt": {
+    "background": "default",
+    "foreground": "p:sage-2",
+    "template": "\u276f "
+  }
+}

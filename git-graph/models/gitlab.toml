@@ -1,0 +1,43 @@
+# git-graph branching model: GitLab convention
+#
+# Used by:  git-graph -m gitlab   (or `git-graph model gitlab` per-repo)
+# Installed to:
+#   macOS: ~/Library/Application Support/git-graph/models/gitlab.toml
+#   Linux: ~/.config/git-graph/models/gitlab.toml
+#
+# Branch classes:
+#   master | main                  → core (trunk, most persistent)
+#   <issue#>-<slug>                → feature (e.g. 42-add-login)
+#   everything else                → transient (color-cycled)
+
+# Persistence: MOST persistent first. Used for back-tracing branch history
+# when commits are no longer reachable from a current branch.
+persistence = [
+  '^(master|main)$',
+  '^[0-9]+-.+$',
+]
+
+# Order: leftmost branch column first. Trunk on the far left, feature
+# branches to its right, unknown branches further right still.
+order = [
+  '^(master|main)$',
+  '^[0-9]+-.+$',
+]
+
+# ─── terminal colors ─────────────────────────────────────────────────────────
+# Accepts named colors (black/red/green/yellow/blue/magenta/cyan/white),
+# bright_ variants, or 256-palette indices as quoted strings ('16').
+[terminal_colors]
+matches = [
+  ['^(master|main)$', ['blue']],
+  ['^[0-9]+-.+$',     ['green']],
+]
+unknown = ['yellow', 'magenta', 'cyan']
+
+# ─── SVG colors (only used with `git-graph --svg`) ───────────────────────────
+[svg_colors]
+matches = [
+  ['^(master|main)$', ['#0066cc']],
+  ['^[0-9]+-.+$',     ['#22aa44']],
+]
+unknown = ['#cc8800', '#aa00cc', '#00aaaa']

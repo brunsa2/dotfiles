@@ -1,0 +1,233 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# git-branch-graph: visualize ahead/behind state for branches as a horizontal bar
+#
+# Usage: git branch-graph [options] [base-branch]
+#
+# Default base: origin/HEAD (whatever the remote considers default),
+#               then master, then main.
+# Or pass a base branch explicitly.
+#
+# With --upstream, each branch is compared to its OWN tracked upstream
+# instead of a shared base.
+
+require 'optparse'
+require 'open3'
+
+# ─── git wrapper ──────────────────────────────────────────────────────────────
+
+module Git
+  class Error < StandardError; end
+
+  def self.run(*args)
+    out, err, status = Open3.capture3('git', *args)
+    raise Error, err.strip unless status.success?
+    out
+  end
+
+  def self.try(*args)
+    run(*args)
+  rescue Error
+    nil
+  end
+end
+
+# ─── color (ANSI codes, auto-disable for non-TTY) ─────────────────────────────
+
+module Color
+  @enabled = $stdout.tty?
+  class << self
+    attr_accessor :enabled
+  end
+
+  def self.wrap(code, t) = @enabled ? "\e[#{code}m#{t}\e[0m" : t.to_s
+  def self.dim(t)    = wrap('2', t)
+  def self.bold(t)   = wrap('1', t)
+  def self.red(t)    = wrap('31', t)
+  def self.green(t)  = wrap('32', t)
+  def self.yellow(t) = wrap('33', t)
+  def self.blue(t)   = wrap('34', t)
+  def self.cyan(t)   = wrap('36', t)
+end
+
+# ─── data ─────────────────────────────────────────────────────────────────────
+
+Branch = Struct.new(:name, :upstream, :ahead, :behind, :date, :date_unix, keyword_init: true) do
+  def diverged = ahead + behind
+end
+
+# ─── helpers ──────────────────────────────────────────────────────────────────
+
+# Natural-key sort: numeric runs compared as integers so "feat-10" comes after "feat-2"
+def natural_key(s)
+  s.to_s.split(/(\d+)/).map { |p| p.match?(/\A\d+\z/) ? p.to_i : p.downcase }
+end
+
+# Auto-detect base. Tries in order:
+#   1. origin/HEAD's referent (prefers local branch, falls back to remote-tracking)
+#   2. Local master, then local main
+#   3. Remote-tracking origin/master, then origin/main
+def detect_base
+  if (h = Git.try('symbolic-ref', '--short', 'refs/remotes/origin/HEAD'))
+    base = h.strip.sub(%r{^origin/}, '')
+    return base if Git.try('rev-parse', '--verify', '--quiet', "refs/heads/#{base}")
+    return "origin/#{base}"
+  end
+  if (n = %w[master main].find { |x| Git.try('rev-parse', '--verify', '--quiet', "refs/heads/#{x}") })
+    return n
+  end
+  %w[origin/master origin/main].find { |x| Git.try('rev-parse', '--verify', '--quiet', "refs/remotes/#{x}") }
+end
+
+# rev-list --left-right --count returns "behind ahead" relative to second ref
+def compare(base, ref)
+  out = Git.try('rev-list', '--left-right', '--count', "#{base}...#{ref}")
+  return nil unless out
+  out.strip.split.map(&:to_i)
+end
+
+# ─── options ──────────────────────────────────────────────────────────────────
+
+options = {
+  graph_length: 30,
+  include_remotes: false,
+  include_tags: false,
+  sort_by: :name,
+  reverse: false,
+  upstream_mode: false
+}
+
+OptionParser.new do |o|
+  o.banner = 'Usage: git branch-graph [options] [base-branch]'
+
+  o.on('-a', '--[no-]all', 'Include remote-tracking branches AND tags') do |v|
+    options[:include_remotes] = v
+    options[:include_tags] = v
+  end
+  o.on('-b', '--[no-]remotes', 'Include remote-tracking branches') { |v| options[:include_remotes] = v }
+  o.on('-t', '--[no-]tags',    'Include tags')                     { |v| options[:include_tags] = v }
+  o.on('-g', '--graph-length N', Integer, 'Bar half-width in cells (default 30)') { |n| options[:graph_length] = n }
+  o.on('-r', '--[no-]reverse', 'Reverse sort order') { |v| options[:reverse] = v }
+  o.on('--sort ORDER', %i[name behind ahead diverged date],
+       'Sort by: name (default), behind, ahead, diverged, date') { |v| options[:sort_by] = v }
+  o.on('-u', '--[no-]upstream',
+       'Compare each branch to ITS OWN upstream (instead of a shared base)') { |v| options[:upstream_mode] = v }
+  o.on('--[no-]color', 'Force color on/off (default: auto-detect TTY)') { |v| Color.enabled = v }
+  o.on_tail('-h', '--help', 'Show this message') { puts o; exit }
+end.parse!
+
+# ─── prelude ──────────────────────────────────────────────────────────────────
+
+unless Git.try('rev-parse', '--git-dir')
+  warn 'Not inside a git repository.'
+  exit 1
+end
+
+base = options[:upstream_mode] ? nil : (ARGV.first || detect_base)
+if !options[:upstream_mode] && base.nil?
+  warn 'No base branch found (no origin/HEAD, master, or main). Pass one as argument:'
+  warn '  git branch-graph some-branch'
+  exit 1
+end
+
+# ─── collect branches ─────────────────────────────────────────────────────────
+
+fmt = '%(refname:short)|%(upstream:short)|%(committerdate:relative)|%(committerdate:unix)'
+
+branches = Git.run('for-each-ref', "--format=#{fmt}", 'refs/heads').each_line.map do |line|
+  name, up, date, unix = line.chomp.split('|', 4)
+  Branch.new(
+    name: name,
+    upstream: (up.to_s.empty? ? nil : up),
+    ahead: 0, behind: 0,
+    date: date,
+    date_unix: unix.to_i
+  )
+end
+
+if options[:include_remotes]
+  Git.run('for-each-ref', "--format=#{fmt}", 'refs/remotes').each_line do |line|
+    name, _up, date, unix = line.chomp.split('|', 4)
+    next if name.end_with?('/HEAD')
+    branches << Branch.new(name: name, upstream: nil, ahead: 0, behind: 0,
+                           date: date, date_unix: unix.to_i)
+  end
+end
+
+if options[:include_tags]
+  Git.run('for-each-ref', "--format=#{fmt}", 'refs/tags').each_line do |line|
+    name, _up, date, unix = line.chomp.split('|', 4)
+    branches << Branch.new(name: name, upstream: nil, ahead: 0, behind: 0,
+                           date: date, date_unix: unix.to_i)
+  end
+end
+
+# ─── compute ahead/behind ─────────────────────────────────────────────────────
+
+branches.each do |br|
+  target = options[:upstream_mode] ? br.upstream : base
+  next unless target
+  if (result = compare(target, br.name))
+    br.behind, br.ahead = result
+  end
+end
+
+# Filter: upstream mode drops branches with no tracked upstream
+branches.select! { |b| b.upstream } if options[:upstream_mode]
+
+# Skip the base branch itself (always 0/0)
+branches.reject! { |b| !options[:upstream_mode] && b.name == base }
+
+# ─── sort ─────────────────────────────────────────────────────────────────────
+
+branches.sort_by! do |b|
+  case options[:sort_by]
+  when :ahead    then [-b.ahead,     natural_key(b.name)]
+  when :behind   then [-b.behind,    natural_key(b.name)]
+  when :diverged then [-b.diverged,  natural_key(b.name)]
+  when :date     then [-b.date_unix, natural_key(b.name)]
+  else                natural_key(b.name)
+  end
+end
+branches.reverse! if options[:reverse]
+
+# ─── render ───────────────────────────────────────────────────────────────────
+
+max = branches.map(&:diverged).max || 0
+length = [[options[:graph_length], max].min, 8].max
+scale = max.zero? ? 1.0 : length.to_f / max
+
+def render_bar(behind, ahead, length, scale)
+  # 2 units per cell for half-block resolution: ▐ (right half), ▌ (left half), █ (full)
+  bu = (behind * scale * 2).to_i
+  au = (ahead  * scale * 2).to_i
+  bf, bh = bu.divmod(2)
+  af, ah = au.divmod(2)
+  bp = length - bf - bh
+  ap = length - af - ah
+
+  # Behind: half-block at LEFT (far end), full blocks adjacent to ◇.
+  #   ▐ has bg-left, fill-right — placing it leftmost lets fill terminate cleanly
+  #   on the outer edge instead of leaving a gap near the centerline.
+  # Ahead: full blocks adjacent to ◇, half-block at RIGHT (far end).
+  #   ▌ has fill-left, bg-right — symmetric to behind.
+  left  = Color.yellow(('▐' * bh) + ('█' * bf))
+  right = Color.cyan(('█' * af) + ('▌' * ah))
+  diam  = Color.dim('◇')
+
+  "#{' ' * bp}#{format('%6d ', behind)}#{left}#{diam}#{right}#{format(' %-6d', ahead)}#{' ' * ap}"
+end
+
+target_label = options[:upstream_mode] ? 'upstream' : base
+# Header padding = length (the bar's half-width); "Behind " is 7 chars, so the
+# header's ◇ lands at column length+7 — the same column as every bar's ◇.
+puts "#{' ' * length}#{Color.bold('Behind')} ◇ #{Color.bold('Ahead')}  (vs #{Color.cyan(target_label)})"
+
+branches.each do |br|
+  bar  = render_bar(br.behind, br.ahead, length, scale)
+  name = Color.bold(br.name)
+  up   = br.upstream ? Color.dim(" → #{br.upstream}") : ''
+  date = br.date.to_s.empty? ? '' : "  #{Color.dim("(#{br.date})")}"
+  puts "#{bar} #{name}#{up}#{date}"
+end

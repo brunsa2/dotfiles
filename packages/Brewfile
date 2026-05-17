@@ -1,0 +1,39 @@
+# shell & terminal
+brew "zsh"
+brew "zsh-autosuggestions"
+brew "zsh-syntax-highlighting"
+brew "fzf"
+brew "btop"
+
+# editors
+brew "vim"
+
+# git
+brew "git"
+brew "git-graph"
+brew "gh"
+brew "glab"
+brew "tig"
+brew "lazygit"
+
+# encryption / signing (used for git commit signing)
+brew "gnupg"
+brew "pinentry-mac"
+
+# Python user-tool installer (independent of pyenv/asdf/mise — those are
+# language toolchains and intentionally not in this Brewfile).
+brew "pipx"
+
+# utilities
+brew "wget"
+brew "jq"
+brew "tree"
+brew "ripgrep"
+brew "direnv"
+brew "eza"
+brew "httpie"
+
+# prompt
+brew "oh-my-posh"
+
+# Nerd Font installed separately by fonts/install-fonts.sh (supports --font arg)
