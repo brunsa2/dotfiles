@@ -229,20 +229,20 @@
           "foreground": "p:sage-3",
           "background": "default",
           "foreground_templates": [
-            "{{ if and (lt .Percentage 30) (ne \"Charging\" .State.String) }}p:wood-1{{ end }}"
+            "{{ if lt .Percentage 30 }}p:wood-1{{ end }}"
           ],
           "background_templates": [
-            "{{ if and (lt .Percentage 30) (ne \"Charging\" .State.String) }}p:orange-1{{ end }}"
+            "{{ if lt .Percentage 30 }}p:orange-1{{ end }}"
           ],
           "templates": [
-            "{{ if and (le 70 .Percentage) (gt 80 .Percentage) (ne \"Charging\" .State.String) }} \uDB80\uDC80 {{ .Percentage }}%{{ end }}",
-            "{{ if and (le 60 .Percentage) (gt 70 .Percentage) (ne \"Charging\" .State.String) }} \uDB80\uDC7f {{ .Percentage }}%{{ end }}",
-            "{{ if and (le 50 .Percentage) (gt 60 .Percentage) (ne \"Charging\" .State.String) }} \uDB80\uDC7e {{ .Percentage }}%{{ end }}",
-            "{{ if and (le 40 .Percentage) (gt 50 .Percentage) (ne \"Charging\" .State.String) }} \uDB80\uDC7d {{ .Percentage }}%{{ end }}",
-            "{{ if and (le 30 .Percentage) (gt 40 .Percentage) (ne \"Charging\" .State.String) }} \uDB80\uDC7c {{ .Percentage }}%{{ end }}",
-            "{{ if and (le 20 .Percentage) (gt 30 .Percentage) }} {{ if eq \"Charging\" .State.String }}\uDB80\uDC87{{ else }}\uDB80\uDC7b{{ end }} {{ .Percentage }}%{{ end }}",
-            "{{ if and (le 10 .Percentage) (gt 20 .Percentage) }} {{ if eq \"Charging\" .State.String }}\uDB80\uDC86{{ else }}\uDB80\uDC7a{{ end }} {{ .Percentage }}%{{ end }}",
-            "{{ if and (le 0 .Percentage) (gt 10 .Percentage) }} {{ if eq \"Charging\" .State.String }}\uDB82\uDC9C{{ else }}\uDB80\uDC8E{{ end }} {{ .Percentage }}%{{ end }}"
+            "{{ if and (le 70 .Percentage) (gt 80 .Percentage) (ne \"Charging\" .State.String) }}\uDB80\uDC80 {{ .Percentage }}%{{ end }}",
+            "{{ if and (le 60 .Percentage) (gt 70 .Percentage) (ne \"Charging\" .State.String) }}\uDB80\uDC7f {{ .Percentage }}%{{ end }}",
+            "{{ if and (le 50 .Percentage) (gt 60 .Percentage) (ne \"Charging\" .State.String) }}\uDB80\uDC7e {{ .Percentage }}%{{ end }}",
+            "{{ if and (le 40 .Percentage) (gt 50 .Percentage) (ne \"Charging\" .State.String) }}\uDB80\uDC7d {{ .Percentage }}%{{ end }}",
+            "{{ if and (le 30 .Percentage) (gt 40 .Percentage) (ne \"Charging\" .State.String) }}\uDB80\uDC7c {{ .Percentage }}%{{ end }}",
+            "{{ if and (le 20 .Percentage) (gt 30 .Percentage) }}{{ if eq \"Charging\" .State.String }}\uDB80\uDC87{{ else }}\uDB80\uDC7b{{ end }} {{ .Percentage }}%{{ end }}",
+            "{{ if and (le 10 .Percentage) (gt 20 .Percentage) }}{{ if eq \"Charging\" .State.String }}\uDB80\uDC86{{ else }}\uDB80\uDC7a{{ end }} {{ .Percentage }}%{{ end }}",
+            "{{ if and (le 0 .Percentage) (gt 10 .Percentage) }}{{ if eq \"Charging\" .State.String }}\uDB82\uDC9C{{ else }}\uDB80\uDC8E{{ end }} {{ .Percentage }}%{{ end }}"
           ],
           "templates_logic": "first_match",
           "template": " "
