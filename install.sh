@@ -169,7 +169,6 @@ symlink_dotfiles() {
             "$HOME/.config/btop/themes/catppuccin_${theme}.theme"
   done
   symlink "$DOTFILES_DIR/ripgrep/config"            "$HOME/.config/ripgrep/config"
-  symlink "$DOTFILES_DIR/glab/config.yml"           "$HOME/.config/glab-cli/config.yml"
   symlink "$DOTFILES_DIR/gh/config.yml"             "$HOME/.config/gh/config.yml"
 
   # Ghostty terminal config (per-OS canonical path)
@@ -253,6 +252,7 @@ main() {
   configure_claude
   bash "$DOTFILES_DIR/fonts/install-fonts.sh" "$FONT"
   install_packages
+  bash "$DOTFILES_DIR/glab/setup.sh"
   set_default_shell
 
   echo ""
